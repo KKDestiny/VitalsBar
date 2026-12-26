@@ -30,9 +30,11 @@ macOS 菜单栏系统监控小组件（原生 Swift / AppKit + SwiftUI，macOS 1
 只需要 Command Line Tools（无需完整 Xcode）：
 
 ```bash
-./Scripts/build.sh            # 生成 dist/MonitorBar.app（release）
+./Scripts/build.sh            # 生成 dist/MonitorBar.app（release，Universal：arm64 + x86_64）
 open dist/MonitorBar.app
 ```
+
+`Scripts/build.sh` 在 Apple Silicon 上会自动交叉编译 x86_64 并用 `lipo` 合成 Universal 二进制（最低系统 macOS 13）。
 
 其它脚本：
 
