@@ -24,7 +24,7 @@ final class MetricsCenter: ObservableObject {
     let settings: Settings
     let coreCount: Int
 
-    private let queue = DispatchQueue(label: "monitorbar.sampler", qos: .utility)
+    private let queue = DispatchQueue(label: "vitalsbar.sampler", qos: .utility)
     private var timer: DispatchSourceTimer?
     private var reader = SystemReader()
     private var libproc = LibprocReader()
@@ -137,9 +137,9 @@ final class MetricsCenter: ObservableObject {
         timer = t
     }
 
-    private static let trace = ProcessInfo.processInfo.environment["MONITORBAR_TRACE"] != nil
+    private static let trace = ProcessInfo.processInfo.environment["VITALSBAR_TRACE"] != nil
 
-    /// 开发诊断：`MONITORBAR_TRACE=1` 时把每个采样阶段耗时（ms）打到 stderr。
+    /// 开发诊断：`VITALSBAR_TRACE=1` 时把每个采样阶段耗时（ms）打到 stderr。
     private static func mark(_ label: String, _ start: DispatchTime) {
         guard trace else { return }
         let ms = Double(DispatchTime.now().uptimeNanoseconds - start.uptimeNanoseconds) / 1e6

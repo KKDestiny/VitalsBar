@@ -5,15 +5,15 @@
 	<key>CFBundleDevelopmentRegion</key>
 	<string>zh_CN</string>
 	<key>CFBundleExecutable</key>
-	<string>MonitorBar</string>
+	<string>VitalsBar</string>
 	<key>CFBundleIdentifier</key>
-	<string>app.monitorbar.MonitorBar</string>
+	<string>app.vitalsbar.VitalsBar</string>
 	<key>CFBundleInfoDictionaryVersion</key>
 	<string>6.0</string>
 	<key>CFBundleName</key>
-	<string>MonitorBar</string>
+	<string>VitalsBar</string>
 	<key>CFBundleDisplayName</key>
-	<string>MonitorBar</string>
+	<string>VitalsBar</string>
 	<key>CFBundlePackageType</key>
 	<string>APPL</string>
 	<key>CFBundleShortVersionString</key>
@@ -29,6 +29,6 @@
 	<key>NSHighResolutionCapable</key>
 	<true/>
 	<key>NSHumanReadableCopyright</key>
-	<string>MonitorBar</string>
+	<string>Copyright © 2026 linxiaozhou</string>
 </dict>
 </plist>

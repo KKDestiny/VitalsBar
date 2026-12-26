@@ -1,4 +1,4 @@
-# MonitorBar
+# VitalsBar
 
 macOS 菜单栏系统监控小组件（原生 Swift / AppKit + SwiftUI，macOS 13+）。
 
@@ -10,7 +10,7 @@ macOS 菜单栏系统监控小组件（原生 Swift / AppKit + SwiftUI，macOS 1
 
 - CPU 使用率、内存使用量、磁盘容量：进度条 + 百分比（超过阈值变为橙 / 红色）
 - 网络实时上行 / 下行速度
-- 左键打开面板，右键弹出快捷菜单（打开面板 / 开机自动启动 / 关于 MonitorBar / 退出）
+- 左键打开面板，右键弹出快捷菜单（打开面板 / 开机自动启动 / 关于 VitalsBar / 退出）
 
 ![菜单栏](Docs/screenshots/preview-statusbar.png)
 
@@ -27,7 +27,7 @@ macOS 菜单栏系统监控小组件（原生 Swift / AppKit + SwiftUI，macOS 1
 
 **关于**
 
-右键菜单 →「关于 MonitorBar」：展示应用名称与版本、开发者（林晓州）、个人网站 [linxiaozhou.com](https://linxiaozhou.com)，以及 MIT 协议和项目 GitHub 地址（[KKDestiny/MonitorBar](https://github.com/KKDestiny/MonitorBar)）。
+右键菜单 →「关于 VitalsBar」：展示应用名称与版本、开发者（林晓州）、个人网站 [linxiaozhou.com](https://linxiaozhou.com)，以及 MIT 协议和项目 GitHub 地址（[KKDestiny/VitalsBar](https://github.com/KKDestiny/VitalsBar)）。
 
 ![关于](Docs/screenshots/preview-about.png)
 
@@ -36,8 +36,8 @@ macOS 菜单栏系统监控小组件（原生 Swift / AppKit + SwiftUI，macOS 1
 只需要 Command Line Tools（无需完整 Xcode）：
 
 ```bash
-./Scripts/build.sh            # 生成 dist/MonitorBar.app（release，Universal：arm64 + x86_64）
-open dist/MonitorBar.app
+./Scripts/build.sh            # 生成 dist/VitalsBar.app（release，Universal：arm64 + x86_64）
+open dist/VitalsBar.app
 ```
 
 `Scripts/build.sh` 在 Apple Silicon 上会自动交叉编译 x86_64 并用 `lipo` 合成 Universal 二进制（最低系统 macOS 13）。
@@ -47,11 +47,11 @@ open dist/MonitorBar.app
 ```bash
 Scripts/build.sh --debug                  # 调试构建
 swift Scripts/make-icon.swift             # 重新生成图标 → Resources/AppIcon.iconset
-.build/debug/MonitorBar --preview /tmp/p  # 采样 9 秒后离屏渲染各页面 PNG（仅 debug 构建；Release 不含此入口）
-MONITORBAR_TRACE=1 .build/release/MonitorBar   # 输出每个采样阶段耗时（ms）
+.build/debug/VitalsBar --preview /tmp/p  # 采样 9 秒后离屏渲染各页面 PNG（仅 debug 构建；Release 不含此入口）
+VITALSBAR_TRACE=1 .build/release/VitalsBar   # 输出每个采样阶段耗时（ms）
 ```
 
-要开机自启，请把 `MonitorBar.app` 拖到「应用程序」文件夹后再在设置中打开（底层使用 `SMAppService`）。
+要开机自启，请把 `VitalsBar.app` 拖到「应用程序」文件夹后再在设置中打开（底层使用 `SMAppService`）。
 
 ## 实现要点
 

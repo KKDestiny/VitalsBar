@@ -2,7 +2,7 @@
 import AppKit
 import SwiftUI
 
-/// 开发自用：`MonitorBar --preview <dir>` 采样数秒后把各视图离屏渲染成 PNG，便于不截屏检查 UI。
+/// 开发自用：`VitalsBar --preview <dir>` 采样数秒后把各视图离屏渲染成 PNG，便于不截屏检查 UI。
 enum PreviewRunner {
     static func run(to directory: String) {
         let application = NSApplication.shared
@@ -11,7 +11,7 @@ enum PreviewRunner {
         if let icon = NSImage(contentsOfFile: "Resources/AppIcon.icns") {
             application.applicationIconImage = icon
         }
-        let suiteName = "monitorbar.preview"
+        let suiteName = "vitalsbar.preview"
         UserDefaults.standard.removePersistentDomain(forName: suiteName)
         let defaults = UserDefaults(suiteName: suiteName) ?? .standard
         let settings = Settings(defaults: defaults)

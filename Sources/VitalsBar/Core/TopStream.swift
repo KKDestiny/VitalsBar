@@ -12,7 +12,7 @@ struct TopSample {
 final class TopStream {
     private var process: Process?
     private var pipe: Pipe?
-    private let queue = DispatchQueue(label: "monitorbar.top", qos: .utility)
+    private let queue = DispatchQueue(label: "vitalsbar.top", qos: .utility)
     private var buffer = Data()
     private var pending: [Int32: (cpu: Double?, memory: Double, name: String)] = [:]
     private var sampleIndex = 0

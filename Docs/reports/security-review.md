@@ -1,13 +1,13 @@
-# MonitorBar 安全审查报告（第 3 版 · 全部可操作项修复 / 缓解后复审）
+# VitalsBar 安全审查报告（第 3 版 · 全部可操作项修复 / 缓解后复审）
 
 | 项目 | 内容 |
 | --- | --- |
 | 报告版本 | 第 3 版（F-01 与其余问题修复 / 缓解后复审） |
-| 审查对象 | MonitorBar（macOS 菜单栏系统监控小组件） |
+| 审查对象 | VitalsBar（原名 MonitorBar，v1.0.0 后更名；macOS 菜单栏系统监控小组件） |
 | 代码版本 | `9de223f`（`main`）；相对 `v1.0.0`（`b5361eb`）新增：`34e3c1e` 关于页、`f346abc` F-01 修复、`9de223f` F-02 ~ F-07 修复与加固 |
 | 应用版本 | 1.0.0（修复尚未发布为 Release；本地 `dist/` 已按 `9de223f` 重建，建议发布 v1.0.1） |
 | 审查日期 | 首次 2026-12-26（`b5361eb`）；第 2 版复审 2026-12-26（`f2f3b89`）；第 3 版复审 2026-12-26（`9de223f`） |
-| 审查范围 | `Sources/MonitorBar/**`（约 3,100 行 Swift）、`Scripts/`、`Resources/Info.plist`、`Package.swift`、README、GitHub 发布与签名方式 |
+| 审查范围 | `Sources/VitalsBar/**`（约 3,100 行 Swift）、`Scripts/`、`Resources/Info.plist`、`Package.swift`、README、GitHub 发布与签名方式 |
 | 审查方法 | 威胁建模 + 逐文件手工审计 + 敏感 API 扫描 + 本地复现 / 回归验证 + 变更 diff 审查 + 构建产物核对（签名 / 架构 / 字符串扫描） |
 | 结论 | **总体风险：低**。全部 7 项发现均已**修复或缓解**：5 项已修复（F-01、F-02、F-03、F-05、F-06），2 项为分发 / 系统层面的设计取舍并已部分缓解（F-04、F-07）；**无未修复的严重 / 高危 / 中危 / 低危问题** |
 
@@ -15,7 +15,7 @@
 
 ## 1. 摘要
 
-MonitorBar 是一个以普通用户权限运行、无网络能力、无第三方依赖的菜单栏小工具。它通过 Mach / IOKit / sysctl 等系统接口采集指标，并调用 3 个固定的系统自带命令行工具（`top`、`nettop`、`ipconfig`）补充进程与 Wi-Fi 数据。
+VitalsBar 是一个以普通用户权限运行、无网络能力、无第三方依赖的菜单栏小工具。它通过 Mach / IOKit / sysctl 等系统接口采集指标，并调用 3 个固定的系统自带命令行工具（`top`、`nettop`、`ipconfig`）补充进程与 Wi-Fi 数据。
 
 首版审查在 v1.0.0 中发现 1 项中危（F-01：IPv6 `sockaddr` 栈越界读取）与 2 项低危加固项（F-02、F-03）。经过两轮修复：
 
@@ -77,7 +77,7 @@ timeout ignores TERM 2.07s  out=armed                 ← 忽略 SIGTERM 时 SIG
 ### 3.4 F-04 / F-07：Hardened Runtime 与分发说明
 
 - `Scripts/build.sh:42`：`codesign --force --options runtime --sign - "$APP"`，ad-hoc 签名同时启用 Hardened Runtime。
-- **验证**：`codesign -dv dist/MonitorBar.app` → `flags=0x10002(adhoc,runtime)`；`codesign --verify --deep --strict` 通过；应用启动、面板打开 / 关闭、`top` 子进程启停均正常。
+- **验证**：`codesign -dv dist/VitalsBar.app` → `flags=0x10002(adhoc,runtime)`；`codesign --verify --deep --strict` 通过；应用启动、面板打开 / 关闭、`top` 子进程启停均正常。
 - README「安全」节（`README.md:74-78`）提示下载后先核对 Release 页面标注的 SHA256。
 - **残余（设计取舍）**：无 Developer ID 签名与 Apple 公证（需付费开发者账号）；未启用 App Sandbox（需调用 `top` / `nettop` / `ipconfig` 及 IOKit、SCDynamicStore，沙盒下不可行）。应用无网络 / 富文本 / 脚本执行等高风险输入面，实际风险低。
 
@@ -94,11 +94,11 @@ timeout ignores TERM 2.07s  out=armed                 ← 忽略 SIGTERM 时 SIG
 
 | 潜在攻击面 | 说明 | 审查结论 |
 | --- | --- | --- |
-| 命令行参数 / 环境变量 | `--preview <dir>`（仅 debug）、`MONITORBAR_TRACE`（仅写 stderr） | F-05 已修复；`MONITORBAR_TRACE` 影响可忽略 |
+| 命令行参数 / 环境变量 | `--preview <dir>`（仅 debug）、`VITALSBAR_TRACE`（仅写 stderr） | F-05 已修复；`VITALSBAR_TRACE` 影响可忽略 |
 | 外部命令及其输出 | `top`、`nettop`、`ipconfig` 的标准输出 | F-02、F-03 已修复：超时强制终止；输出解析有格式 / 范围 / 字符清洗 |
 | 内核 / 系统 C 接口解析 | `NET_RT_IFLIST2`、`getifaddrs`、`proc_*`、Mach、IOKit | F-01 已修复；其余边界校验正确 |
 | 本机其他进程数据 | 进程路径、名称、命令行、`.app` 路径、图标 | 仅界面展示；名称已清洗截断 |
-| 配置存储 | `UserDefaults`（`app.monitorbar.MonitorBar`） | 仅布尔开关与白名单内整数，低风险 |
+| 配置存储 | `UserDefaults`（`app.vitalsbar.VitalsBar`） | 仅布尔开关与白名单内整数，低风险 |
 | 外部链接 | 「关于」页 3 个硬编码 HTTPS 链接 | 通过：仅用户点击后交给默认浏览器，应用自身不发请求 |
 | 分发 / 供应链 | GitHub Release、ad-hoc + Hardened Runtime、零第三方包 | F-04 / F-07 已部分缓解，残余为设计取舍 |
 
@@ -241,7 +241,7 @@ private static func describe(_ raw: UnsafePointer<sockaddr>) -> String? {
 ### 8.1 正面控制
 
 1. **无命令注入面**：所有子进程均为 `Process` + 固定绝对路径（`/usr/bin/top`、`/usr/bin/nettop`、`/usr/sbin/ipconfig`），参数为常量或内核接口名；不使用 `/bin/sh`、不做命令字符串拼接、无 `eval` / AppleScript。
-2. **无网络能力**：敏感 API 扫描在 `Sources/MonitorBar` 中无真实命中；应用自身不发起任何网络请求（唯一外部跳转为「关于」页用户点击的硬编码链接，交给系统默认浏览器）。
+2. **无网络能力**：敏感 API 扫描在 `Sources/VitalsBar` 中无真实命中；应用自身不发起任何网络请求（唯一外部跳转为「关于」页用户点击的硬编码链接，交给系统默认浏览器）。
 3. **零第三方依赖**：`Package.swift` 无 `dependencies`，不存在依赖投毒面。
 4. **边界校验**：`NET_RT_IFLIST2`（`SystemReader.swift:188-201`）、`sockaddr_dl`（`InterfaceReader.swift:182-193`）、`getnameinfo` 输入（`InterfaceReader.swift:204-217`）、`top` / `nettop` 解析校验（`TopStream.swift:86-96`、`NetTop.swift:20-30`）、行缓冲 1 MB 上限（`TopStream.swift:76`）、子进程读取超时（`Shell.swift:43-51`）。
 5. **最小权限**：`LSUIElement`、无 entitlement、无 TCC 权限申请、无特权 helper；root 进程指标通过在普通用户权限下运行 `top` 获得。

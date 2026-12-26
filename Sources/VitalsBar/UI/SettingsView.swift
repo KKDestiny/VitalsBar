@@ -49,7 +49,7 @@ struct SettingsView: View {
                             Toggle("", isOn: $settings.launchAtLogin).labelsHidden().toggleStyle(.switch)
                         }
                         if let error = settings.launchAtLoginError {
-                            Text("无法设置：\(error)。请确认 MonitorBar.app 位于“应用程序”文件夹。")
+                            Text("无法设置：\(error)。请确认 VitalsBar.app 位于“应用程序”文件夹。")
                                 .font(Theme.font(10))
                                 .foregroundStyle(Theme.critical)
                                 .fixedSize(horizontal: false, vertical: true)
@@ -59,11 +59,11 @@ struct SettingsView: View {
                     .padding(.vertical, 2)
                 }
                 HStack {
-                    Text("MonitorBar \(settings.version)")
+                    Text("VitalsBar \(settings.version)")
                         .font(Theme.font(11))
                         .foregroundStyle(.secondary)
                     Spacer()
-                    Button("退出 MonitorBar") { NSApp.terminate(nil) }
+                    Button("退出 VitalsBar") { NSApp.terminate(nil) }
                 }
             }
             .padding(14)

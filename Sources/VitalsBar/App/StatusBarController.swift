@@ -96,10 +96,10 @@ final class StatusBarController: NSObject, NSPopoverDelegate {
         login.target = self
         login.state = settings.launchAtLogin ? .on : .off
         menu.addItem(.separator())
-        let about = menu.addItem(withTitle: "关于 MonitorBar", action: #selector(openAboutAction), keyEquivalent: "")
+        let about = menu.addItem(withTitle: "关于 VitalsBar", action: #selector(openAboutAction), keyEquivalent: "")
         about.target = self
         menu.addItem(.separator())
-        let quit = menu.addItem(withTitle: "退出 MonitorBar", action: #selector(quitAction), keyEquivalent: "q")
+        let quit = menu.addItem(withTitle: "退出 VitalsBar", action: #selector(quitAction), keyEquivalent: "q")
         quit.target = self
         menu.popUp(positioning: nil, at: point, in: view)
     }
@@ -117,7 +117,7 @@ final class StatusBarController: NSObject, NSPopoverDelegate {
                 backing: .buffered,
                 defer: false
             )
-            window.title = "关于 MonitorBar"
+            window.title = "关于 VitalsBar"
             window.contentViewController = NSHostingController(rootView: AboutView(version: settings.version))
             window.isReleasedWhenClosed = false
             window.center()

@@ -21,6 +21,9 @@ final class Settings: ObservableObject {
 
     init(defaults: UserDefaults = .standard) {
         self.defaults = defaults
+        if defaults === UserDefaults.standard {
+            Self.migrateLegacyDefaults(into: defaults)
+        }
         showCPU = defaults.object(forKey: "mb.showCPU") as? Bool ?? true
         showMemory = defaults.object(forKey: "mb.showMemory") as? Bool ?? true
         showDisk = defaults.object(forKey: "mb.showDisk") as? Bool ?? true
@@ -30,6 +33,16 @@ final class Settings: ObservableObject {
         refreshInterval = Self.intervalOptions.contains(interval) ? interval : 1
         launchAtLogin = Self.isLaunchAtLoginEnabled()
         loading = false
+    }
+
+    /// 更名（原 MonitorBar）后 Bundle ID 变化，把旧域里的设置迁移一次到新域。
+    private static func migrateLegacyDefaults(into defaults: UserDefaults) {
+        guard defaults.object(forKey: "mb.showCPU") == nil,
+              let legacy = UserDefaults(suiteName: "app.monitorbar.MonitorBar") else { return }
+        let keys = ["mb.showCPU", "mb.showMemory", "mb.showDisk", "mb.showNetwork", "mb.showPercent", "mb.refreshInterval"]
+        for key in keys {
+            if let value = legacy.object(forKey: key) { defaults.set(value, forKey: key) }
+        }
     }
 
     private func persist() {

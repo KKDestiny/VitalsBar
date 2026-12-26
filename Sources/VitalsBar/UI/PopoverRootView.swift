@@ -22,7 +22,7 @@ struct PopoverRootView: View {
                 Image(systemName: "gauge.with.dots.needle.50percent")
                     .font(.system(size: 13, weight: .semibold))
                     .foregroundStyle(.secondary)
-                Text("MonitorBar")
+                Text("VitalsBar")
                     .font(.system(size: 13, weight: .semibold))
             }
             Spacer()

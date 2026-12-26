@@ -85,7 +85,7 @@ final class InterfaceReader {
     private var lastRefresh: TimeInterval = 0
     private var addressCache: [String: Addresses] = [:]
     private var lastAddressRefresh: TimeInterval = -1000
-    private let store = SCDynamicStoreCreate(nil, "MonitorBar" as CFString, nil, nil)
+    private let store = SCDynamicStoreCreate(nil, "VitalsBar" as CFString, nil, nil)
 
     func reset() {
         last.removeAll()
@@ -229,7 +229,7 @@ final class InterfaceReader {
                 names[bsd] = (display, type)
             }
         }
-        if let prefs = SCPreferencesCreate(nil, "MonitorBar" as CFString, nil),
+        if let prefs = SCPreferencesCreate(nil, "VitalsBar" as CFString, nil),
            let set = SCNetworkSetCopyCurrent(prefs), let list = SCNetworkSetCopyServices(set) as? [SCNetworkService] {
             for service in list {
                 guard let iface = SCNetworkServiceGetInterface(service),

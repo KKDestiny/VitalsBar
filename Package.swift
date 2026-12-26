@@ -2,12 +2,12 @@
 import PackageDescription
 
 let package = Package(
-    name: "MonitorBar",
+    name: "VitalsBar",
     platforms: [.macOS(.v13)],
     targets: [
         .executableTarget(
-            name: "MonitorBar",
-            path: "Sources/MonitorBar"
+            name: "VitalsBar",
+            path: "Sources/VitalsBar"
         )
     ]
 )

@@ -9,8 +9,8 @@ struct AboutView: View {
 
     private static let developer = "林晓州"
     private static let websiteURL = URL(string: "https://linxiaozhou.com")!
-    private static let repoURL = URL(string: "https://github.com/KKDestiny/MonitorBar")!
-    private static let licenseURL = URL(string: "https://github.com/KKDestiny/MonitorBar/blob/main/LICENSE")!
+    private static let repoURL = URL(string: "https://github.com/KKDestiny/VitalsBar")!
+    private static let licenseURL = URL(string: "https://github.com/KKDestiny/VitalsBar/blob/main/LICENSE")!
 
     var body: some View {
         VStack(spacing: 0) {
@@ -42,7 +42,7 @@ struct AboutView: View {
                 .resizable()
                 .interpolation(.high)
                 .frame(width: 76, height: 76)
-            Text("MonitorBar")
+            Text("VitalsBar")
                 .font(.system(size: 21, weight: .bold))
             Text("版本 \(version)")
                 .font(Theme.font(11))
@@ -69,7 +69,7 @@ struct AboutView: View {
                 .fixedSize(horizontal: false, vertical: true)
             Divider().padding(.vertical, 1)
             row(label: "GitHub") {
-                link("https://github.com/KKDestiny/MonitorBar", to: Self.repoURL, mono: true)
+                link("https://github.com/KKDestiny/VitalsBar", to: Self.repoURL, mono: true)
             }
         }
         .padding(.horizontal, 28)

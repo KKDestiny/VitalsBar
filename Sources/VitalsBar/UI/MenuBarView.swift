@@ -62,7 +62,7 @@ final class MenuBarView: NSView {
         super.init(frame: frameRect)
         setAccessibilityElement(true)
         setAccessibilityRole(.button)
-        setAccessibilityHelp("MonitorBar — 点击查看详情")
+        setAccessibilityHelp("VitalsBar — 点击查看详情")
     }
 
     required init?(coder: NSCoder) {
@@ -80,7 +80,7 @@ final class MenuBarView: NSView {
         if flags.memory { parts.append("内存 \(Format.percent(sample.memFraction))") }
         if flags.disk { parts.append("磁盘 \(Format.percent(sample.diskFraction))") }
         if flags.network { parts.append("下行 \(Format.speed(sample.netRx)) 上行 \(Format.speed(sample.netTx))") }
-        setAccessibilityLabel(parts.isEmpty ? "MonitorBar" : parts.joined(separator: "，"))
+        setAccessibilityLabel(parts.isEmpty ? "VitalsBar" : parts.joined(separator: "，"))
         needsDisplay = true
     }
 
