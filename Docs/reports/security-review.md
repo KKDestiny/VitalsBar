@@ -7,15 +7,15 @@
 | 审查日期 | 2026-12-26 |
 | 审查范围 | `Sources/MonitorBar/**`（约 2,900 行 Swift）、`Scripts/`、`Resources/Info.plist`、`Package.swift`、GitHub 发布与签名方式 |
 | 审查方法 | 威胁建模 + 逐文件手工审计（数据流、C 互操作与内存安全、子进程调用、外部输出解析、权限与隐私、供应链与分发）+ 敏感 API 扫描 + 本地复现验证 |
-| 结论 | **总体风险：低**。无严重 / 高危问题；发现 **1 项中危**（栈越界读取，已本地复现）、**2 项低危加固项**、**4 项信息 / 设计取舍项** |
+| 结论 | **总体风险：低**。无严重 / 高危问题；发现 **1 项中危**（栈越界读取，已本地复现并已修复）、**2 项低危加固项**、**4 项信息 / 设计取舍项** |
 
-> 本文是静态代码审查，未修改应用源代码，也未做动态插桩、ASan 或模糊测试。所有修复建议见第 6 节。
+> 本文是静态代码审查，审查阶段未修改应用源代码，也未做动态插桩、ASan 或模糊测试；审查后已按 P0 建议修复 F-01（commit `f346abc`）。修复建议见第 6 节。
 
 ## 1. 摘要
 
 MonitorBar 是一个以普通用户权限运行、无网络能力、无第三方依赖的菜单栏小工具。它通过 Mach / IOKit / sysctl 等系统接口采集指标，并调用 3 个固定的系统自带命令行工具（`top`、`nettop`、`ipconfig`）补充进程与 Wi-Fi 数据。
 
-整体攻击面很小，未发现远程可利用漏洞、命令注入、凭据泄露或数据外发。主要问题是 `InterfaceReader.describe` 对 IPv6 `sockaddr` 的值拷贝不完整，导致 `getnameinfo` 读取 12 字节栈越界（可稳定复现的 CWE-125 内存安全缺陷），并直接造成 IPv6 地址显示为垃圾值或丢失。建议优先修复该项后再发布 v1.0.1。
+整体攻击面很小，未发现远程可利用漏洞、命令注入、凭据泄露或数据外发。主要问题是 `InterfaceReader.describe` 对 IPv6 `sockaddr` 的值拷贝不完整，导致 `getnameinfo` 读取 12 字节栈越界（可稳定复现的 CWE-125 内存安全缺陷），并直接造成 IPv6 地址显示为垃圾值或丢失。**该项已修复**（commit `f346abc`，见 4.1 节）；其余为低风险加固项。
 
 ## 2. 威胁模型与攻击面
 
@@ -25,7 +25,7 @@ MonitorBar 是一个以普通用户权限运行、无网络能力、无第三方
 | --- | --- | --- |
 | 命令行参数 / 环境变量 | `--preview <dir>`、`MONITORBAR_TRACE` | 见 F-05；`MONITORBAR_TRACE` 仅写 stderr，影响可忽略 |
 | 外部命令及其输出 | `top`、`nettop`、`ipconfig` 的标准输出 | 见 F-02、F-03；可被本机同用户进程轻度影响显示，无代码执行 |
-| 内核 / 系统 C 接口解析 | `NET_RT_IFLIST2`、`getifaddrs`、`proc_*`、Mach、IOKit | 见 F-01；其余边界校验正确 |
+| 内核 / 系统 C 接口解析 | `NET_RT_IFLIST2`、`getifaddrs`、`proc_*`、Mach、IOKit | F-01 已修复；其余边界校验正确 |
 | 本机其他进程数据 | 进程路径、名称、命令行、`.app` 路径、图标 | 见 F-03、F-06；仅界面展示 |
 | 配置存储 | `UserDefaults`（`app.monitorbar.MonitorBar`） | 仅布尔开关与白名单内整数，低风险 |
 | 分发 / 供应链 | GitHub Release、ad-hoc 签名、无第三方包 | 见 F-04、F-07 |
@@ -36,7 +36,7 @@ MonitorBar 是一个以普通用户权限运行、无网络能力、无第三方
 
 | ID | 级别 | 标题 | 位置 | 状态 |
 | --- | --- | --- | --- | --- |
-| F-01 | **中** | IPv6 地址解析栈越界读取，IPv6 显示错误 | `InterfaceReader.swift:201-206`（调用点 `:173`, `:177`） | 未修复，建议优先修复 |
+| F-01 | **中** | IPv6 地址解析栈越界读取，IPv6 显示错误 | `InterfaceReader.swift:201-206`（调用点 `:173`, `:177`） | **已修复**（`f346abc`） |
 | F-02 | 低 | 外部命令超时仅 SIGTERM，无强制终止兜底 | `Shell.swift:23-30`、`TopStream.swift:53-61` | 建议加固 |
 | F-03 | 低 | `top` / `nettop` 文本输出解析未防伪造与特殊字符 | `TopStream.swift:63-97`、`NetTop.swift:20-26` | 建议加固 |
 | F-04 | 信息 | 分发为 ad-hoc 签名、未公证，无内置校验/更新机制 | `Resources/Info.plist`、发布流程 | 设计取舍，建议补充说明 |
@@ -72,7 +72,7 @@ en1  describe(值拷贝)=nil                    describe(指针直传)=fe80::82b
 ifconfig 真值: ::1 / fe80::1%lo0 / fe80::82b:66cb:324e:7e39%en1
 ```
 
-界面表现：见 [preview-network.png](../screenshots/preview-network.png)，`lo0` 的 IPv6 被显示为垃圾值 `::7069:b802:100:0`（应为 `::1`），Wi-Fi 接口的 IPv6 则因 `getnameinfo` 返回失败而缺失。
+界面表现（修复前）：Wi-Fi 接口的 IPv6 行缺失（`getnameinfo` 返回失败）；开发过程中亦见过 `lo0` 显示为垃圾值 `::7069:b802:100:0`（应为 `::1`）。
 
 **影响**：
 - 功能缺陷：几乎所有 IPv6 地址显示错误或丢失（含 "网络" 页与 "已连接" 判定中的 IPv6 部分）。
@@ -90,6 +90,8 @@ private static func describe(_ raw: UnsafePointer<sockaddr>) -> String? {
 }
 // 调用点：Self.describe(raw)（raw 已是 UnsafePointer<sockaddr>）
 ```
+
+**修复状态**：已修复（commit `f346abc`，2026-12-26）。`describe` 改为直接接收 `UnsafePointer<sockaddr>` 并按地址族校验 `sa_len`；修复后 `lo0` 显示 `::1` / `fe80::1%lo0`，`en1` 显示 `fe80::82b:66cb:324e:7e39%en1`，与 `ifconfig` 一致（见 [修复后的网络页截图](../screenshots/preview-network.png)）。
 
 ### F-02 [低] 外部命令超时仅发送 SIGTERM，缺少强制终止兜底
 
@@ -175,7 +177,7 @@ private static func describe(_ raw: UnsafePointer<sockaddr>) -> String? {
 
 | 优先级 | 建议 | 对应 |
 | --- | --- | --- |
-| P0 | 修复 `describe` 指针传参（附代码见 F-01），修复后补充 IPv6 回归验证并发布 v1.0.1 | F-01 |
+| P0 | ✅ 已完成：修复 `describe` 指针传参（commit `f346abc`），IPv6 回归验证通过；建议随 v1.0.1 发布 | F-01 |
 | P1 | 看门狗升级为 SIGTERM → 宽限 → SIGKILL；管道读取设置超时 | F-02 |
 | P2 | 加固 `top` / `nettop` 文本解析：清洗控制字符、数值范围校验、严格行格式 | F-03 |
 | P3 | 发布说明强调先校验 SHA256 再处理 quarantine；条件允许时做 Developer ID 签名与公证 | F-04 |
@@ -209,6 +211,7 @@ private static func describe(_ raw: UnsafePointer<sockaddr>) -> String? {
   - 配置键：`defaults read app.monitorbar.MonitorBar` → 6 个设置键
 - F-01 复现：在 `/tmp` 编译独立复刻程序对比 `describe` 值拷贝与指针直传结果，并用 `ifconfig` 核对真值（输出见 4.1 节）。
 - 版本核对：`git log -1` = `b5361eb`（tag `v1.0.0`），与 GitHub Release 资产一致（SHA256 `5311eec9…d1be17`）。
+- F-01 修复验证（commit `f346abc`）：重新构建后网络页 Wi-Fi 接口显示 IPv6 `fe80::82b:66cb:324e:7e39%en1`（与 `ifconfig en1` 一致），`lo0` 的 `::1` / `fe80::1%lo0` 解析正常。
 
 ---
 
