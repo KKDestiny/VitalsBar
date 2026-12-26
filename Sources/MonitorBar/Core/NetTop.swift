@@ -18,10 +18,17 @@ final class NetTopReader {
         }
         var current: [Int32: (rx: UInt64, tx: UInt64)] = [:]
         for line in output.split(separator: "\n") {
-            let parts = line.split(separator: ",", omittingEmptySubsequences: false).map(String.init)
-            guard parts.count >= 3, let dot = parts[0].lastIndex(of: "."),
-                  let pid = Int32(parts[0][parts[0].index(after: dot)...]),
-                  let rx = UInt64(parts[1]), let tx = UInt64(parts[2]) else { continue }
+            // 行格式: <name>.<pid>,<bytes_in>,<bytes_out>[,]（末尾通常带逗号）。
+            // 进程名可能含逗号，因此从末尾取两个数值列，其余部分再解析 "name.pid"。
+            let fields = line.split(separator: ",", omittingEmptySubsequences: false).map(String.init)
+            let valueEnd = fields.last == "" ? fields.count - 1 : fields.count
+            guard valueEnd >= 3,
+                  let tx = UInt64(fields[valueEnd - 1]),
+                  let rx = UInt64(fields[valueEnd - 2]) else { continue }
+            let namePid = fields[0..<(valueEnd - 2)].joined(separator: ",")
+            guard let dot = namePid.lastIndex(of: "."),
+                  let pid = Int32(namePid[namePid.index(after: dot)...]),
+                  (0...999_999).contains(pid) else { continue }
             current[pid] = (rx, tx)
         }
         var rates: [Int32: (rx: Double, tx: Double)] = [:]

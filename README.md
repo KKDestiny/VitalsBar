@@ -47,7 +47,7 @@ open dist/MonitorBar.app
 ```bash
 Scripts/build.sh --debug                  # 调试构建
 swift Scripts/make-icon.swift             # 重新生成图标 → Resources/AppIcon.iconset
-.build/debug/MonitorBar --preview /tmp/p  # 采样 9 秒后离屏渲染各页面 PNG（开发自检）
+.build/debug/MonitorBar --preview /tmp/p  # 采样 9 秒后离屏渲染各页面 PNG（仅 debug 构建；Release 不含此入口）
 MONITORBAR_TRACE=1 .build/release/MonitorBar   # 输出每个采样阶段耗时（ms）
 ```
 
@@ -62,6 +62,20 @@ MONITORBAR_TRACE=1 .build/release/MonitorBar   # 输出每个采样阶段耗时�
 - **进程网络**：`nettop -P -L 1 -x -J bytes_in,bytes_out -t external`，面板打开期间每 2 秒一次（约 20ms），按进程差分出速率。
 - **Wi-Fi 名称 / 网关**：macOS 14+ 的 SCDynamicStore 需要"精确位置"权限才给 SSID，这里改用 `ipconfig getsummary`（每接口缓存 10 秒）。
 - **图表**：`Canvas` 自绘，点数多于像素时按列聚合为 min/max 包络，保留尖峰。
+
+## 隐私与数据
+
+- 所有监控数据（CPU / 内存 / 磁盘 / 网速、接口 IP / MAC / 网关 / Wi-Fi 名称、进程名与路径等）只在本机内存中读取并显示，**不落盘、不上传、不联网、无遥测**。
+- 唯一持久化内容是 `UserDefaults` 里的 6 个界面设置项（显示开关、百分比开关、刷新间隔）。
+- 应用自身不发起任何网络请求；「关于」页的 3 个链接仅在用户点击后交给系统默认浏览器打开。
+- 不需要位置、辅助功能等任何 TCC 权限即可运行。
+- 分享截图或录屏时请注意界面中含 SSID、IP 地址与进程名。
+
+## 安全
+
+安全审查报告：[Docs/reports/security-review.md](Docs/reports/security-review.md)
+
+下载 Release 安装包后请先核对页面标注的 SHA256 再安装。
 
 ## 已知限制
 

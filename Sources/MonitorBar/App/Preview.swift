@@ -1,3 +1,4 @@
+#if DEBUG
 import AppKit
 import SwiftUI
 
@@ -153,3 +154,4 @@ enum PreviewRunner {
         return rep
     }
 }
+#endif

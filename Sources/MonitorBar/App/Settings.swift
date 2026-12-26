@@ -12,11 +12,12 @@ final class Settings: ObservableObject {
     @Published var showNetwork: Bool { didSet { persist() } }
     @Published var showPercent: Bool { didSet { persist() } }
     @Published var refreshInterval: Double { didSet { persist() } }
-    @Published var launchAtLogin: Bool { didSet { setLaunchAtLogin(launchAtLogin) } }
+    @Published var launchAtLogin: Bool { didSet { if !syncing { setLaunchAtLogin(launchAtLogin) } } }
     @Published var launchAtLoginError: String?
 
     private let defaults: UserDefaults
     private var loading = true
+    private var syncing = false
 
     init(defaults: UserDefaults = .standard) {
         self.defaults = defaults
@@ -54,7 +55,10 @@ final class Settings: ObservableObject {
             launchAtLoginError = error.localizedDescription
             let actual = Self.isLaunchAtLoginEnabled()
             DispatchQueue.main.async { [weak self] in
-                self?.launchAtLogin = actual
+                guard let self, self.launchAtLogin != actual else { return }
+                self.syncing = true
+                self.launchAtLogin = actual
+                self.syncing = false
             }
         }
     }

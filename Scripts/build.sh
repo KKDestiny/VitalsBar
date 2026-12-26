@@ -38,9 +38,9 @@ cp Resources/Info.plist "$APP/Contents/Info.plist"
 echo -n APPL > "$APP/Contents/PkgInfo"
 [ -f Resources/AppIcon.icns ] && cp Resources/AppIcon.icns "$APP/Contents/Resources/AppIcon.icns"
 
-# ad-hoc 签名：登录项（SMAppService）需要应用带有签名
-if codesign --force --sign - "$APP" 2>/dev/null; then
-  echo "==> ad-hoc 签名完成"
+# ad-hoc 签名并启用 Hardened Runtime：登录项（SMAppService）需要应用带有签名
+if codesign --force --options runtime --sign - "$APP" 2>/dev/null; then
+  echo "==> ad-hoc 签名完成（Hardened Runtime）"
 fi
 
 echo "==> 架构: $(lipo -archs "$APP/Contents/MacOS/MonitorBar")"

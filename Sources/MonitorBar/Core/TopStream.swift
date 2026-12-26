@@ -1,4 +1,5 @@
 import Foundation
+import Darwin
 
 struct TopSample {
     var cpu: Double
@@ -18,6 +19,11 @@ final class TopStream {
     /// 子进程 pid：应用排行里过滤掉它，避免自己的辅助进程上榜
     private(set) var childPID: Int32?
     var onSample: (([Int32: TopSample]) -> Void)?
+
+    private static let maxPID: Int32 = 999_999
+    private static let maxCPU = Double(ProcessInfo.processInfo.activeProcessorCount) * 100
+    private static let maxMemory = Double(ProcessInfo.processInfo.physicalMemory) * 2
+    private static let maxNameLength = 128
 
     func start() {
         stop()
@@ -54,6 +60,10 @@ final class TopStream {
         pipe?.fileHandleForReading.readabilityHandler = nil
         if let process, process.isRunning {
             process.terminate()
+            // 宽限 1 秒后仍未退出则 SIGKILL，避免异常情况下残留子进程
+            DispatchQueue.global(qos: .utility).asyncAfter(deadline: .now() + 1) {
+                if process.isRunning { kill(process.processIdentifier, SIGKILL) }
+            }
         }
         process = nil
         childPID = nil
@@ -72,16 +82,19 @@ final class TopStream {
     }
 
     private func handleLine(_ line: String) {
-        if line.hasPrefix("PID") {
+        // 样本头必须完整匹配 top 的列头，避免进程命令行里伪造的 "PID..." 行触发提前 flush
+        if line.hasPrefix("PID"), line.contains("%CPU"), line.contains("MEM"), line.contains("COMMAND") {
             flush()
             sampleIndex += 1
             return
         }
         // 行格式: <pid> <%cpu> <mem> <command...>
         let tokens = line.split(separator: " ", omittingEmptySubsequences: true).map(String.init)
-        guard tokens.count >= 4, let pid = Int32(tokens[0]), let cpu = Double(tokens[1]),
-              let mem = Self.parseMemory(tokens[2]) else { return }
-        let name = tokens[3...].joined(separator: " ")
+        guard tokens.count >= 4,
+              let pid = Int32(tokens[0]), (0...Self.maxPID).contains(pid),
+              let cpu = Double(tokens[1]), cpu.isFinite, cpu >= 0, cpu <= Self.maxCPU,
+              let mem = Self.parseMemory(tokens[2]), mem.isFinite, mem >= 0, mem <= Self.maxMemory else { return }
+        let name = Self.sanitize(tokens[3...].joined(separator: " "))
         // top 的第一个样本 %CPU 无效，只取内存
         pending[pid] = (sampleIndex == 0 ? nil : cpu, mem, name)
     }
@@ -94,6 +107,17 @@ final class TopStream {
         }
         pending.removeAll()
         onSample?(sample)
+    }
+
+    /// 去掉控制字符并截断超长名称（进程名/命令行可能被同用户进程控制）。
+    static func sanitize(_ text: String, limit: Int = TopStream.maxNameLength) -> String {
+        var result = ""
+        for scalar in text.unicodeScalars {
+            guard scalar.value >= 0x20, scalar.value != 0x7F else { continue }
+            result.unicodeScalars.append(scalar)
+            if result.unicodeScalars.count >= limit { break }
+        }
+        return result
     }
 
     /// "853M-", "2462M+", "816K", "1.2G" → 字节数（top 使用 1024 进制）
