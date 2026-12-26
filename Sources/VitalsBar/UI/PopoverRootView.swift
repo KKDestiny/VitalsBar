@@ -42,7 +42,7 @@ struct PopoverRootView: View {
     @ViewBuilder
     private var content: some View {
         switch ui.tab {
-        case .overview: OverviewView(center: center, ui: ui)
+        case .overview: OverviewView(center: center, ui: ui, settings: settings)
         case .network: NetworkView(center: center)
         case .processes: ProcessesView(center: center, ui: ui)
         case .settings: SettingsView(settings: settings)

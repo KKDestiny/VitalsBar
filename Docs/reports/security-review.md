@@ -83,7 +83,7 @@ timeout ignores TERM 2.07s  out=armed                 ← 忽略 SIGTERM 时 SIG
 
 ### 3.5 F-06 与可靠性观察
 
-- `README.md:66-72` 新增「隐私与数据」：数据仅本地内存展示、不落盘 / 不上传 / 不联网 / 无遥测；仅 `UserDefaults` 6 个设置项持久化；「关于」页 3 个链接仅在点击后交给默认浏览器；无需 TCC 权限；截图分享提醒。
+- `README.md:66-72` 新增「隐私与数据」：数据仅本地内存展示、不落盘 / 不上传 / 不联网 / 无遥测；仅 `UserDefaults` 7 个设置项持久化；「关于」页 3 个链接仅在点击后交给默认浏览器；无需 TCC 权限；截图分享提醒。
 - `App/Settings.swift`：回滚路径加 `syncing` 标记（`:15`、`:56-63`），异步把 `launchAtLogin` 改回实际状态时不再触发 `didSet` 重复调用 `SMAppService`，消除潜在循环；值未变化时直接返回。
 - `App/AppDelegate.swift`：保存唤醒通知 observer token（`wakeObserver`），`applicationWillTerminate` 中移除。
 - `TopStream` 的 `readabilityHandler` 已在 `stop()` 中解绑（`:60`）。
@@ -179,7 +179,7 @@ private static func describe(_ raw: UnsafePointer<sockaddr>) -> String? {
 
 应用在内存中读取并展示：CPU / 内存 / 磁盘 / 网速、接口名与 IPv4/IPv6/MAC/网关/Wi-Fi SSID、进程名、可执行路径与命令行（来自 `top`）、每进程 CPU / 内存 / 网络流量。
 
-- **持久化**：仅 `UserDefaults` 中 6 个设置项（布尔开关 + 刷新间隔），无其他落盘；无日志文件。
+- **持久化**：仅 `UserDefaults` 中 7 个设置项（布尔开关 + 刷新间隔 + 图表横轴标签模式），无其他落盘；无日志文件。
 - **外发**：无 `URLSession` / `CFNetwork` / `NWConnection` / `socket(` / WebKit 等网络能力 → 无遥测、无联网；「关于」页 3 个硬编码链接仅在用户点击时交给默认浏览器打开。
 - **权限**：不需要位置 / 辅助功能权限；SSID 通过 `ipconfig getsummary` 读取（本机 macOS 15 实测无需"精确位置"）。
 - **文档**：README 新增「隐私与数据」章节（`README.md:66-72`）。
@@ -203,7 +203,7 @@ private static func describe(_ raw: UnsafePointer<sockaddr>) -> String? {
 | `Core/Shell.swift` | 外部命令执行 | 是否经过 shell、参数构造、超时 | **通过（F-02 已修复）**：`Process` + 固定绝对路径，无 `/bin/sh`/拼接；readabilityHandler + 超时 → SIGTERM → SIGKILL → 关读端（`:30-51`） |
 | `Core/Formatting.swift` | 数值格式化 | 无外部输入风险 | 通过 |
 | `Core/History.swift` | 采样环形缓冲 | 容量有界（4000 点） | 通过 |
-| `App/Settings.swift` | 设置持久化、登录项 | 输入白名单、`SMAppService`、回滚守卫 | 通过（刷新间隔白名单 `:28-29`；回滚循环已消除 `syncing`） |
+| `App/Settings.swift` | 设置持久化、登录项 | 输入白名单、`SMAppService`、回滚守卫 | 通过（刷新间隔白名单校验；回滚循环已消除 `syncing`） |
 | `App/StatusBarController.swift` | 状态栏、弹窗、关于窗口 | 右键菜单、事件处理、窗口复用 | 通过 |
 | `App/AppDelegate.swift` | 生命周期、唤醒通知 | 通知回调、observer 生命周期 | 通过（observer token 已保存并在退出时移除） |
 | `App/PopoverState.swift` | UI 状态与枚举 | 无风险 | 通过 |
@@ -246,7 +246,7 @@ private static func describe(_ raw: UnsafePointer<sockaddr>) -> String? {
 4. **边界校验**：`NET_RT_IFLIST2`（`SystemReader.swift:188-201`）、`sockaddr_dl`（`InterfaceReader.swift:182-193`）、`getnameinfo` 输入（`InterfaceReader.swift:204-217`）、`top` / `nettop` 解析校验（`TopStream.swift:86-96`、`NetTop.swift:20-30`）、行缓冲 1 MB 上限（`TopStream.swift:76`）、子进程读取超时（`Shell.swift:43-51`）。
 5. **最小权限**：`LSUIElement`、无 entitlement、无 TCC 权限申请、无特权 helper；root 进程指标通过在普通用户权限下运行 `top` 获得。
 6. **构建加固**：ad-hoc 签名启用 Hardened Runtime；Release 构建不含调试预览入口。
-7. **配置与文档**：刷新间隔白名单 `[1, 2, 3, 5]`（`Settings.swift:28-29`）；README 含「隐私与数据」「安全」章节；无密钥/凭据入库。
+7. **配置与文档**：刷新间隔白名单 `[1, 2, 3, 5]`（`Settings.swift`）；README 含「隐私与数据」「安全」章节；无密钥/凭据入库。
 
 ### 8.2 可靠性观察（均已处理）
 

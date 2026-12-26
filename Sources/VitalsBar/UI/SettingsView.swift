@@ -26,6 +26,31 @@ struct SettingsView: View {
                     .padding(.horizontal, 6)
                     .padding(.vertical, 2)
                 }
+                GroupBox(label: Text("历史趋势图").font(Theme.font(12, weight: .semibold))) {
+                    VStack(alignment: .leading, spacing: 6) {
+                        HStack(spacing: 8) {
+                            Image(systemName: "clock")
+                                .font(.system(size: 11, weight: .semibold))
+                                .foregroundStyle(.secondary)
+                                .frame(width: 18)
+                            Text("X 轴标签")
+                            Spacer()
+                            Picker("", selection: $settings.axisClock) {
+                                Text("时间").tag(true)
+                                Text("距现在的时长").tag(false)
+                            }
+                            .pickerStyle(.segmented)
+                            .labelsHidden()
+                            .frame(width: 168)
+                        }
+                        Text("悬停图表可查看具体时间与数值")
+                            .font(Theme.font(10))
+                            .foregroundStyle(.tertiary)
+                            .padding(.leading, 26)
+                    }
+                    .padding(.horizontal, 6)
+                    .padding(.vertical, 2)
+                }
                 GroupBox(label: Text("刷新间隔").font(Theme.font(12, weight: .semibold))) {
                     Picker("", selection: $settings.refreshInterval) {
                         ForEach(Settings.intervalOptions, id: \.self) { interval in

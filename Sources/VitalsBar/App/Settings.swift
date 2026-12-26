@@ -12,6 +12,7 @@ final class Settings: ObservableObject {
     @Published var showNetwork: Bool { didSet { persist() } }
     @Published var showPercent: Bool { didSet { persist() } }
     @Published var refreshInterval: Double { didSet { persist() } }
+    @Published var axisClock: Bool { didSet { persist() } }
     @Published var launchAtLogin: Bool { didSet { if !syncing { setLaunchAtLogin(launchAtLogin) } } }
     @Published var launchAtLoginError: String?
 
@@ -28,6 +29,7 @@ final class Settings: ObservableObject {
         showPercent = defaults.object(forKey: "mb.showPercent") as? Bool ?? true
         let interval = defaults.double(forKey: "mb.refreshInterval")
         refreshInterval = Self.intervalOptions.contains(interval) ? interval : 1
+        axisClock = defaults.object(forKey: "mb.axisClock") as? Bool ?? true
         launchAtLogin = Self.isLaunchAtLoginEnabled()
         loading = false
     }
@@ -40,6 +42,7 @@ final class Settings: ObservableObject {
         defaults.set(showNetwork, forKey: "mb.showNetwork")
         defaults.set(showPercent, forKey: "mb.showPercent")
         defaults.set(refreshInterval, forKey: "mb.refreshInterval")
+        defaults.set(axisClock, forKey: "mb.axisClock")
     }
 
     private func setLaunchAtLogin(_ enabled: Bool) {

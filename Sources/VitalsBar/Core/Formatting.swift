@@ -49,4 +49,28 @@ enum Format {
         if window <= 120 { return "\(seconds)秒" }
         return "\(Int((Double(seconds) / 60).rounded()))分"
     }
+
+    private static let clockSecondsFormatter: DateFormatter = {
+        let formatter = DateFormatter()
+        formatter.locale = Locale(identifier: "en_US_POSIX")
+        formatter.dateFormat = "HH:mm:ss"
+        return formatter
+    }()
+
+    private static let clockMinutesFormatter: DateFormatter = {
+        let formatter = DateFormatter()
+        formatter.locale = Locale(identifier: "en_US_POSIX")
+        formatter.dateFormat = "HH:mm"
+        return formatter
+    }()
+
+    /// 横轴时钟标签：15 分钟及以内显示到秒，1 小时窗口显示到分。
+    static func clock(_ date: Date, window: Int) -> String {
+        (window <= 900 ? clockSecondsFormatter : clockMinutesFormatter).string(from: date)
+    }
+
+    /// 悬停提示用的完整时间戳。
+    static func timestamp(_ date: Date) -> String {
+        clockSecondsFormatter.string(from: date)
+    }
 }

@@ -3,6 +3,7 @@ import SwiftUI
 struct OverviewView: View {
     @ObservedObject var center: MetricsCenter
     @ObservedObject var ui: PopoverState
+    @ObservedObject var settings: Settings
 
     private static let sparkWindow: TimeInterval = 60
 
@@ -115,6 +116,15 @@ struct OverviewView: View {
         }
     }
 
+    /// 横轴标签：按设置显示时钟时间或距现在的时长
+    private func axisLabel(for date: Date) -> String {
+        if settings.axisClock {
+            return Format.clock(date, window: ui.range.rawValue)
+        }
+        let secondsAgo = Int(max(0, s.time.timeIntervalSince(date)).rounded())
+        return Format.axisLabel(secondsAgo: secondsAgo, window: ui.range.rawValue)
+    }
+
     private var chartSection: some View {
         let metric = ui.chartMetric
         let window = center.history.window(seconds: ui.range.seconds, now: s.time)
@@ -134,7 +144,8 @@ struct OverviewView: View {
                 .frame(width: 176)
             }
             LineChart(series: series, times: window.map(\.time), window: ui.range.seconds, now: s.time,
-                      fixedMax: fixedMax, valueLabel: formatter, height: 132)
+                      fixedMax: fixedMax, valueLabel: formatter,
+                      xAxisLabel: { date in axisLabel(for: date) }, height: 132)
             legend(series: series, formatter: formatter)
         }
         .padding(.horizontal, 14)
