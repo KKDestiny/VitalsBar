@@ -170,11 +170,11 @@ final class InterfaceReader {
             let name = String(cString: ifa.ifa_name)
             switch Int32(raw.pointee.sa_family) {
             case AF_INET:
-                if let text = Self.describe(raw.pointee) {
+                if let text = Self.describe(raw) {
                     result[name, default: Addresses()].ipv4.append(text)
                 }
             case AF_INET6:
-                if let text = Self.describe(raw.pointee), !text.hasPrefix("fe80") || result[name, default: Addresses()].ipv6.count < 1 {
+                if let text = Self.describe(raw), !text.hasPrefix("fe80") || result[name, default: Addresses()].ipv6.count < 1 {
                     result[name, default: Addresses()].ipv6.append(text)
                 }
             case AF_LINK:
@@ -198,10 +198,21 @@ final class InterfaceReader {
         return result
     }
 
-    private static func describe(_ sockaddr: sockaddr) -> String? {
-        var addr = sockaddr
+    /// 直接把 `getifaddrs` 的原始指针交给 `getnameinfo`。
+    /// 不能按值拷贝成通用 `sockaddr`（16 字节）：IPv6 的 `sockaddr_in6` 是 28 字节，
+    /// 值拷贝会截断后 12 字节，导致 `getnameinfo` 越界读取栈内存（F-01）。
+    private static func describe(_ raw: UnsafePointer<sockaddr>) -> String? {
+        let family = Int32(raw.pointee.sa_family)
+        let expected: Int
+        switch family {
+        case AF_INET: expected = MemoryLayout<sockaddr_in>.size
+        case AF_INET6: expected = MemoryLayout<sockaddr_in6>.size
+        default: return nil
+        }
+        // 长度未覆盖对应地址族结构时不做解析，防止异常 sa_len 引发越界
+        guard Int(raw.pointee.sa_len) >= expected else { return nil }
         var host = [CChar](repeating: 0, count: Int(NI_MAXHOST))
-        let rc = getnameinfo(&addr, socklen_t(addr.sa_len), &host, socklen_t(host.count), nil, 0, NI_NUMERICHOST)
+        let rc = getnameinfo(raw, socklen_t(raw.pointee.sa_len), &host, socklen_t(host.count), nil, 0, NI_NUMERICHOST)
         return rc == 0 ? String(cString: host) : nil
     }
 
