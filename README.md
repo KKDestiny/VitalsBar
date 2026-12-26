@@ -2,7 +2,7 @@
 
 macOS 菜单栏系统监控小组件（原生 Swift / AppKit + SwiftUI，macOS 13+）。
 
-![概览](Docs/preview-overview.png)
+![概览](Docs/screenshots/preview-overview.png)
 
 ## 功能
 
@@ -12,7 +12,7 @@ macOS 菜单栏系统监控小组件（原生 Swift / AppKit + SwiftUI，macOS 1
 - 网络实时上行 / 下行速度
 - 左键打开面板，右键弹出快捷菜单
 
-![菜单栏](Docs/preview-statusbar.png)
+![菜单栏](Docs/screenshots/preview-statusbar.png)
 
 **下拉面板**（四个页签）
 
@@ -23,7 +23,7 @@ macOS 菜单栏系统监控小组件（原生 Swift / AppKit + SwiftUI，macOS 1
 | 应用 | 资源占用 Top 10，可按内存 / CPU / 网络排序，同一 `.app` 内的 Helper 进程自动合并 |
 | 设置 | 菜单栏显示项、百分比数字、刷新间隔、开机自启、退出 |
 
-![网络](Docs/preview-network.png)
+![网络](Docs/screenshots/preview-network.png)
 
 ## 构建
 
