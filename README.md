@@ -84,6 +84,16 @@ VITALSBAR_TRACE=1 .build/release/VitalsBar   # 输出每个采样阶段耗时（
 - 磁盘"已用"取系统盘 `/` 所在卷。
 - 不需要任何权限即可运行；不访问位置、不申请辅助功能。
 
+## 发布流程
+
+1. **更新版本号**：修改 `Resources/Info.plist` 的 `CFBundleShortVersionString` / `CFBundleVersion`；UI 有变化时用 debug 预览重生成 `Docs/screenshots/`
+2. **构建**：`./Scripts/build.sh`（产出 Universal 二进制 + Hardened Runtime 的 `dist/VitalsBar.app`）
+3. **本机替换应用**：退出运行中的 VitalsBar，用 `dist/VitalsBar.app` 替换 `/Applications/VitalsBar.app` 里的旧版本，并从「应用程序」启动验证
+4. **提交并推送代码**：`git add -A && git commit -m "..." && git push origin main`
+5. **GitHub 发布新版本**：打包 `ditto -c -k --keepParent dist/VitalsBar.app dist/VitalsBar-vX.Y.Z.zip`，计算 SHA256，`gh release create vX.Y.Z dist/VitalsBar-vX.Y.Z.zip --title "VitalsBar vX.Y.Z" --target main`，说明中包含更新内容、截图、系统要求、安装步骤与 SHA256
+
+> 说明：本仓库通过 SSH 推送（`git@github.com:KKDestiny/VitalsBar.git`）。
+
 ## License
 
 [MIT](LICENSE)
