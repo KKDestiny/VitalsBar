@@ -10,7 +10,7 @@ macOS 菜单栏系统监控小组件（原生 Swift / AppKit + SwiftUI，macOS 1
 
 - CPU 使用率、内存使用量、磁盘容量：进度条 + 百分比（超过阈值变为橙 / 红色）
 - 网络实时上行 / 下行速度
-- 左键打开面板，右键弹出快捷菜单
+- 左键打开面板，右键弹出快捷菜单（打开面板 / 开机自动启动 / 关于 MonitorBar / 退出）
 
 ![菜单栏](Docs/screenshots/preview-statusbar.png)
 
@@ -24,6 +24,12 @@ macOS 菜单栏系统监控小组件（原生 Swift / AppKit + SwiftUI，macOS 1
 | 设置 | 菜单栏显示项、百分比数字、刷新间隔、开机自启、退出 |
 
 ![网络](Docs/screenshots/preview-network.png)
+
+**关于**
+
+右键菜单 →「关于 MonitorBar」：展示应用名称与版本、开发者（林晓州）、个人网站 [linxiaozhou.com](https://linxiaozhou.com)，以及 MIT 协议和项目 GitHub 地址（[KKDestiny/MonitorBar](https://github.com/KKDestiny/MonitorBar)）。
+
+![关于](Docs/screenshots/preview-about.png)
 
 ## 构建
 

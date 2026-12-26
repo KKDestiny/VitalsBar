@@ -6,6 +6,10 @@ enum PreviewRunner {
     static func run(to directory: String) {
         let application = NSApplication.shared
         application.setActivationPolicy(.prohibited)
+        // 预览二进制不在 .app 包里，手动加载图标，保证「关于」页截图真实
+        if let icon = NSImage(contentsOfFile: "Resources/AppIcon.icns") {
+            application.applicationIconImage = icon
+        }
         let suiteName = "monitorbar.preview"
         UserDefaults.standard.removePersistentDomain(forName: suiteName)
         let defaults = UserDefaults(suiteName: suiteName) ?? .standard
@@ -57,6 +61,16 @@ enum PreviewRunner {
             ui.chartMetric = metric
             save(root, size: PopoverRootView.size, dark: true, "popover-chart-\(metric.rawValue)-dark")
         }
+        let previewVersion: String = {
+            if settings.version != "dev" { return settings.version }
+            guard let data = FileManager.default.contents(atPath: "Resources/Info.plist"),
+                  let dict = (try? PropertyListSerialization.propertyList(from: data, options: [], format: nil)) as? [String: Any],
+                  let value = dict["CFBundleShortVersionString"] as? String else { return settings.version }
+            return value
+        }()
+        let about = AboutView(version: previewVersion)
+        save(about, size: AboutView.size, dark: true, "about-dark")
+        save(about, size: AboutView.size, dark: false, "about-light")
 
         func saveBar(width: CGFloat, dark: Bool, _ name: String) {
             guard let png = menuBarSnapshot(center: center, settings: settings, width: width, dark: dark)?

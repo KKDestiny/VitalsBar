@@ -110,6 +110,11 @@ final class MenuBarView: NSView {
         return true
     }
 
+    override func accessibilityPerformShowMenu() -> Bool {
+        onRightClick?(NSPoint(x: bounds.midX, y: bounds.midY), self)
+        return true
+    }
+
     // MARK: - 绘制
 
     override func draw(_ dirtyRect: NSRect) {
