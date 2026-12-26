@@ -4,9 +4,9 @@
 | --- | --- |
 | 报告版本 | 第 3 版（F-01 与其余问题修复 / 缓解后复审） |
 | 审查对象 | VitalsBar（macOS 菜单栏系统监控小组件） |
-| 代码版本 | `9de223f`（`main`）；相对 `v1.0.0`（`b5361eb`）新增：`34e3c1e` 关于页、`f346abc` F-01 修复、`9de223f` F-02 ~ F-07 修复与加固 |
-| 应用版本 | 1.0.0（修复尚未发布为 Release；本地 `dist/` 已按 `9de223f` 重建，建议发布 v1.0.1） |
-| 审查日期 | 首次 2026-12-26（`b5361eb`）；第 2 版复审 2026-12-26（`f2f3b89`）；第 3 版复审 2026-12-26（`9de223f`） |
+| 代码版本 | `fed2d13`（`main`）；相对 `v1.0.0`（`f34d45f`）新增：`6ce7aa4` 关于页、`c747201` F-01 修复、`fed2d13` F-02 ~ F-07 修复与加固 |
+| 应用版本 | 1.0.0（修复尚未发布为 Release；本地 `dist/` 已按 `fed2d13` 重建，建议发布 v1.0.1） |
+| 审查日期 | 首次 2026-12-26（`f34d45f`）；第 2 版复审 2026-12-26（`5e35611`）；第 3 版复审 2026-12-26（`fed2d13`） |
 | 审查范围 | `Sources/VitalsBar/**`（约 3,100 行 Swift）、`Scripts/`、`Resources/Info.plist`、`Package.swift`、README、GitHub 发布与签名方式 |
 | 审查方法 | 威胁建模 + 逐文件手工审计 + 敏感 API 扫描 + 本地复现 / 回归验证 + 变更 diff 审查 + 构建产物核对（签名 / 架构 / 字符串扫描） |
 | 结论 | **总体风险：低**。全部 7 项发现均已**修复或缓解**：5 项已修复（F-01、F-02、F-03、F-05、F-06），2 项为分发 / 系统层面的设计取舍并已部分缓解（F-04、F-07）；**无未修复的严重 / 高危 / 中危 / 低危问题** |
@@ -19,12 +19,12 @@ VitalsBar 是一个以普通用户权限运行、无网络能力、无第三方�
 
 首版审查在 v1.0.0 中发现 1 项中危（F-01：IPv6 `sockaddr` 栈越界读取）与 2 项低危加固项（F-02、F-03）。经过两轮修复：
 
-- **F-01** 已修复（`f346abc`）：`describe` 改为指针直传并按地址族校验 `sa_len`。
-- **F-02** 已修复（`9de223f`）：子进程读取带超时；超时后 SIGTERM → 1 秒宽限 → SIGKILL → 关闭读端兜底；`TopStream.stop()` 同样增加 SIGKILL 升级。
-- **F-03** 已修复（`9de223f`）：`top` 样本头要求完整列头签名；PID / CPU / 内存做范围校验；名称清理控制字符并截断；`nettop` 改为从行尾取数值列，兼容进程名含逗号。
-- **F-05** 已修复（`9de223f`）：`--preview` 入口与 `PreviewRunner` 用 `#if DEBUG` 包裹，Release 二进制中已不存在。
-- **F-06** 已修复（`9de223f`）：README 新增「隐私与数据」章节。
-- **F-04 / F-07 部分缓解**（`9de223f`）：签名启用 **Hardened Runtime**（`flags=0x10002(adhoc,runtime)`）；README 增加先核对 SHA256 的提示。ad-hoc 签名、未公证、无 Developer ID 与未启用 App Sandbox 属于分发 / 系统层面的设计取舍（分别受 Apple 开发者账号与系统工具调用限制）。
+- **F-01** 已修复（`c747201`）：`describe` 改为指针直传并按地址族校验 `sa_len`。
+- **F-02** 已修复（`fed2d13`）：子进程读取带超时；超时后 SIGTERM → 1 秒宽限 → SIGKILL → 关闭读端兜底；`TopStream.stop()` 同样增加 SIGKILL 升级。
+- **F-03** 已修复（`fed2d13`）：`top` 样本头要求完整列头签名；PID / CPU / 内存做范围校验；名称清理控制字符并截断；`nettop` 改为从行尾取数值列，兼容进程名含逗号。
+- **F-05** 已修复（`fed2d13`）：`--preview` 入口与 `PreviewRunner` 用 `#if DEBUG` 包裹，Release 二进制中已不存在。
+- **F-06** 已修复（`fed2d13`）：README 新增「隐私与数据」章节。
+- **F-04 / F-07 部分缓解**（`fed2d13`）：签名启用 **Hardened Runtime**（`flags=0x10002(adhoc,runtime)`）；README 增加先核对 SHA256 的提示。ad-hoc 签名、未公证、无 Developer ID 与未启用 App Sandbox 属于分发 / 系统层面的设计取舍（分别受 Apple 开发者账号与系统工具调用限制）。
 - 可靠性观察（8.2 节）3 项一并处理完毕。
 
 当前整体攻击面很小：无远程可利用漏洞、无命令注入、无凭据泄露、无数据外发。
@@ -33,12 +33,12 @@ VitalsBar 是一个以普通用户权限运行、无网络能力、无第三方�
 
 | ID | 级别 | 标题 | 位置 | 当前状态 |
 | --- | --- | --- | --- | --- |
-| F-01 | **中** | IPv6 地址解析栈越界读取 | `InterfaceReader.swift:204-217`（调用点 `:173`, `:177`） | ✅ **已修复并复审通过**（`f346abc`） |
-| F-02 | 低 | 外部命令超时仅 SIGTERM，无强制终止兜底 | `Shell.swift:30-51`、`TopStream.swift:59-67` | ✅ **已修复**（`9de223f`） |
-| F-03 | 低 | `top` / `nettop` 文本输出解析未防伪造与特殊字符 | `TopStream.swift:86-98`、`:113-122`、`NetTop.swift:20-30` | ✅ **已修复**（`9de223f`） |
+| F-01 | **中** | IPv6 地址解析栈越界读取 | `InterfaceReader.swift:204-217`（调用点 `:173`, `:177`） | ✅ **已修复并复审通过**（`c747201`） |
+| F-02 | 低 | 外部命令超时仅 SIGTERM，无强制终止兜底 | `Shell.swift:30-51`、`TopStream.swift:59-67` | ✅ **已修复**（`fed2d13`） |
+| F-03 | 低 | `top` / `nettop` 文本输出解析未防伪造与特殊字符 | `TopStream.swift:86-98`、`:113-122`、`NetTop.swift:20-30` | ✅ **已修复**（`fed2d13`） |
 | F-04 | 信息 | 分发为 ad-hoc 签名、未公证，无内置校验 | `Resources/Info.plist`、`Scripts/build.sh:42` | ◐ **部分缓解**（Hardened Runtime + SHA256 提示）；Developer ID / 公证需 Apple 账号 |
-| F-05 | 信息 | 发布二进制保留 `--preview <dir>` 调试入口 | `main.swift:3-9`、`Preview.swift:1` | ✅ **已修复**（Release 构建已剔除，`9de223f`） |
-| F-06 | 信息 | 采集本机信息，仅本地展示 | `README.md:66-72` | ✅ **已修复**（README 隐私与数据说明，`9de223f`） |
+| F-05 | 信息 | 发布二进制保留 `--preview <dir>` 调试入口 | `main.swift:3-9`、`Preview.swift:1` | ✅ **已修复**（Release 构建已剔除，`fed2d13`） |
+| F-06 | 信息 | 采集本机信息，仅本地展示 | `README.md:66-72` | ✅ **已修复**（README 隐私与数据说明，`fed2d13`） |
 | F-07 | 信息 | 无 App Sandbox / Hardened Runtime | `Scripts/build.sh:42` | ◐ **部分缓解**（Hardened Runtime 已启用；App Sandbox 因系统工具调用不适用） |
 
 级别定义：**中** = 可实际触发的内存安全或功能缺陷，但无特权边界跨越；**低** = 健壮性 / 完整性加固项；**信息** = 设计取舍、最佳实践或需告知事项。
@@ -131,7 +131,7 @@ en1  describe(值拷贝)=nil                    describe(指针直传)=fe80::82b
 ifconfig 真值: ::1 / fe80::1%lo0 / fe80::82b:66cb:324e:7e39%en1
 ```
 
-**修复（`f346abc`，`InterfaceReader.swift:204-217`）**：
+**修复（`c747201`，`InterfaceReader.swift:204-217`）**：
 
 ```swift
 private static func describe(_ raw: UnsafePointer<sockaddr>) -> String? {
@@ -166,7 +166,7 @@ private static func describe(_ raw: UnsafePointer<sockaddr>) -> String? {
 ### F-04 [信息 · 部分缓解] 分发链路：ad-hoc 签名、未公证
 
 - 现状：`Signature=adhoc`、`TeamIdentifier=not set`、`flags=0x10002(adhoc,runtime)`；无 Apple 公证与 Developer ID。
-- 已做缓解：启用 Hardened Runtime（`9de223f`）；README 提示先核对 Release 页面 SHA256；Release 说明附 SHA256；源码公开可自行构建；无自动更新组件（不存在更新链路被劫持的问题）。
+- 已做缓解：启用 Hardened Runtime（`fed2d13`）；README 提示先核对 Release 页面 SHA256；Release 说明附 SHA256；源码公开可自行构建；无自动更新组件（不存在更新链路被劫持的问题）。
 - 残余建议：条件允许时使用 Developer ID 签名 + 公证；若未来增加更新机制，须做签名校验。
 
 ### F-05 [信息 · 已修复] 发布二进制保留 `--preview <dir>`
@@ -228,13 +228,13 @@ private static func describe(_ raw: UnsafePointer<sockaddr>) -> String? {
 
 | 优先级 | 建议 | 状态 |
 | --- | --- | --- |
-| P0 | 修复 `describe` 指针传参并按地址族校验长度 | ✅ 已完成（`f346abc`） |
-| P1 | 看门狗升级为 SIGTERM → 宽限 → SIGKILL；管道读取设置超时 | ✅ 已完成（`9de223f`，单测通过） |
-| P2 | 加固 `top` / `nettop` 文本解析：清洗控制字符、数值范围校验、严格行格式 | ✅ 已完成（`9de223f`） |
+| P0 | 修复 `describe` 指针传参并按地址族校验长度 | ✅ 已完成（`c747201`） |
+| P1 | 看门狗升级为 SIGTERM → 宽限 → SIGKILL；管道读取设置超时 | ✅ 已完成（`fed2d13`，单测通过） |
+| P2 | 加固 `top` / `nettop` 文本解析：清洗控制字符、数值范围校验、严格行格式 | ✅ 已完成（`fed2d13`） |
 | P3 | 发布说明强调 SHA256；Developer ID 签名 + 公证 | ◐ 已做：Hardened Runtime + README 提示；未做：Developer ID / 公证（需 Apple 开发者账号） |
-| P4 | Release 构建剔除 `--preview` 入口 | ✅ 已完成（`9de223f`，二进制扫描确认） |
-| P5 | README 增加「隐私与数据」小节 | ✅ 已完成（`9de223f`） |
-| 附加 | 启用 Hardened Runtime；修复回滚循环 / observer 泄漏 | ✅ 已完成（`9de223f`） |
+| P4 | Release 构建剔除 `--preview` 入口 | ✅ 已完成（`fed2d13`，二进制扫描确认） |
+| P5 | README 增加「隐私与数据」小节 | ✅ 已完成（`fed2d13`） |
+| 附加 | 启用 Hardened Runtime；修复回滚循环 / observer 泄漏 | ✅ 已完成（`fed2d13`） |
 
 ## 8. 已确认的安全实践与可靠性观察
 
@@ -250,21 +250,21 @@ private static func describe(_ raw: UnsafePointer<sockaddr>) -> String? {
 
 ### 8.2 可靠性观察（均已处理）
 
-- `Settings.setLaunchAtLogin` 回滚循环风险 → 已加 `syncing` 守卫（`9de223f`）。
-- `AppDelegate` 唤醒通知 observer 未注销 → 已保存 token 并在退出时移除（`9de223f`）。
+- `Settings.setLaunchAtLogin` 回滚循环风险 → 已加 `syncing` 守卫（`fed2d13`）。
+- `AppDelegate` 唤醒通知 observer 未注销 → 已保存 token 并在退出时移除（`fed2d13`）。
 - `TopStream` `readabilityHandler` 解绑 → `stop()` 已处理（`:60`）。
 
 ## 9. 附录：验证记录
 
-- 代码提交链：`b5361eb`（tag `v1.0.0`）→ `65792fd`（docs 目录整理 + 首版报告）→ `34e3c1e`（关于页）→ `f346abc`（F-01 修复）→ `ff1af9b`（第 2 版报告）→ `9de223f`（F-02 ~ F-07 修复与加固）。
-- 本次变更 diff：`git show --stat 9de223f` → 9 个文件，+113 / -26 行（`Shell`、`TopStream`、`NetTop`、`main`、`Preview`、`Settings`、`AppDelegate`、`build.sh`、`README`）。
+- 代码提交链：`f34d45f`（tag `v1.0.0`）→ `d68323a`（docs 目录整理 + 首版报告）→ `6ce7aa4`（关于页）→ `c747201`（F-01 修复）→ `6b87339`（第 2 版报告）→ `fed2d13`（F-02 ~ F-07 修复与加固）。
+- 本次变更 diff：`git show --stat fed2d13` → 9 个文件，+113 / -26 行（`Shell`、`TopStream`、`NetTop`、`main`、`Preview`、`Settings`、`AppDelegate`、`build.sh`、`README`）。
 - 敏感 API 扫描：`URLSession` / `CFNetwork` / `NWConnection` / `socket(` / `WKWebView` / `osascript` / `/bin/sh` / `eval` / `popen` 等无真实命中（仅 `.font(.system(` 字面误报）。
 - `Shell` 超时单测：见 3.1 节输出（正常 0.07s；超时 1.07s；部分输出保留；忽略 SIGTERM 2.07s 强制结束）。
 - 构建与签名：`./Scripts/build.sh` → Universal `x86_64 arm64`；`codesign -dv` → `flags=0x10002(adhoc,runtime)`；`codesign --verify --deep --strict` 通过。
 - Release 二进制扫描：`strings | grep -c -- '--preview'` = 0；`grep -c PreviewRunner` = 0。
 - 功能回归：debug 预览 17 张截图正常（含 top / nettop 解析数据）；Release 应用启动正常，面板打开时 `top` 子进程 = 1、关闭后 = 0，Hardened Runtime 下运行稳定。
-- F-01 修复验证（`f346abc`）：网络页 Wi-Fi IPv6 `fe80::82b:66cb:324e:7e39%en1` 与 `ifconfig en1` 一致；`lo0` 的 `::1` / `fe80::1%lo0` 解析正常。
-- 发布状态：GitHub Release `v1.0.0` 资产仍为修复前构建（SHA256 `5311eec9…d1be17`）；本地 `dist/` 已按 `9de223f` 重建（Universal + Hardened Runtime）。建议以 v1.0.1 发布。
+- F-01 修复验证（`c747201`）：网络页 Wi-Fi IPv6 `fe80::82b:66cb:324e:7e39%en1` 与 `ifconfig en1` 一致；`lo0` 的 `::1` / `fe80::1%lo0` 解析正常。
+- 发布状态：GitHub Release `v1.0.0` 资产仍为修复前构建（SHA256 `5311eec9…d1be17`）；本地 `dist/` 已按 `fed2d13` 重建（Universal + Hardened Runtime）。建议以 v1.0.1 发布。
 
 ---
 
